@@ -1,0 +1,1245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DHPay - Digital Payment Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hover-scale {
+            transition: transform 0.2s ease;
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.05);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .notification {
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-wallet text-purple-600 text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-gray-900">DHPay</span>
+                    </div>
+                    <nav class="hidden md:ml-10 md:flex space-x-8">
+                        <a href="#" onclick="showSection('dashboard')" class="nav-link text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition">Dashboard</a>
+                        <a href="#" onclick="showSection('transactions')" class="nav-link text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition">Transactions</a>
+                        <a href="#" onclick="showSection('send')" class="nav-link text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition">Send</a>
+                        <a href="#" onclick="showSection('request')" class="nav-link text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition">Request</a>
+                    </nav>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-600 hover:text-gray-900 transition">
+                        <i class="fas fa-bell text-xl"></i>
+                    </button>
+                    <div class="relative">
+                        <button onclick="toggleProfileMenu()" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition">
+                            <img id="headerProfileImage" src="https://picsum.photos/seed/user1/40/40.jpg" alt="Profile" class="w-8 h-8 rounded-full">
+                            <span id="headerProfileName" class="hidden md:block text-sm font-medium">John Doe</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="profileMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                            <a href="#" onclick="showSection('profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="#" onclick="showSection('security')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Security</a>
+                            <hr class="my-2">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign Out</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Welcome back, <span id="dashboardUserName">John</span>!</h1>
+                <p class="text-gray-600 mt-2">Here's your account overview</p>
+            </div>
+
+            <!-- Balance Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="gradient-bg rounded-xl p-6 text-white card-shadow hover-scale">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-white/80 text-sm">Total Balance</p>
+                            <h2 id="totalBalance" class="text-3xl font-bold mt-1">$12,450.00</h2>
+                        </div>
+                        <i class="fas fa-wallet text-2xl text-white/60"></i>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>12.5% from last month</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow hover-scale">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-600 text-sm">Income</p>
+                            <h2 id="incomeBalance" class="text-3xl font-bold text-gray-900 mt-1">$8,250.00</h2>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <i class="fas fa-arrow-down text-green-600"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-green-600">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>8.2% increase</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow hover-scale">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-600 text-sm">Expenses</p>
+                            <h2 id="expensesBalance" class="text-3xl font-bold text-gray-900 mt-1">$3,180.00</h2>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-lg">
+                            <i class="fas fa-arrow-up text-red-600"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-red-600">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>3.1% increase</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button onclick="showSection('send')" class="flex flex-col items-center p-4 rounded-lg hover:bg-purple-50 transition group">
+                        <div class="bg-purple-100 p-3 rounded-lg mb-2 group-hover:bg-purple-200 transition">
+                            <i class="fas fa-paper-plane text-purple-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Send Money</span>
+                    </button>
+                    <button onclick="showSection('request')" class="flex flex-col items-center p-4 rounded-lg hover:bg-blue-50 transition group">
+                        <div class="bg-blue-100 p-3 rounded-lg mb-2 group-hover:bg-blue-200 transition">
+                            <i class="fas fa-hand-holding-usd text-blue-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Request</span>
+                    </button>
+                    <button class="flex flex-col items-center p-4 rounded-lg hover:bg-green-50 transition group">
+                        <div class="bg-green-100 p-3 rounded-lg mb-2 group-hover:bg-green-200 transition">
+                            <i class="fas fa-qrcode text-green-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Scan QR</span>
+                    </button>
+                    <button class="flex flex-col items-center p-4 rounded-lg hover:bg-orange-50 transition group">
+                        <div class="bg-orange-100 p-3 rounded-lg mb-2 group-hover:bg-orange-200 transition">
+                            <i class="fas fa-credit-card text-orange-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Cards</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+                    <a href="#" onclick="showSection('transactions')" class="text-purple-600 text-sm hover:text-purple-700">View All</a>
+                </div>
+                <div id="recentTransactions" class="space-y-4">
+                    <!-- Transactions will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Section -->
+        <section id="transactions" class="section hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Transactions</h1>
+                <p class="text-gray-600 mt-2">View and manage all your transactions</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+                    <div class="flex space-x-4">
+                        <button onclick="filterTransactions('all')" class="filter-btn px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">All</button>
+                        <button onclick="filterTransactions('sent')" class="filter-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">Sent</button>
+                        <button onclick="filterTransactions('received')" class="filter-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">Received</button>
+                        <button onclick="filterTransactions('pending')" class="filter-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">Pending</button>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <input type="date" id="transactionDateFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                        <button onclick="applyDateFilter()" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions List -->
+            <div class="bg-white rounded-xl card-shadow">
+                <div class="p-6">
+                    <div id="transactionsList" class="space-y-4">
+                        <!-- Transactions will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Send Money Section -->
+        <section id="send" class="section hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Send Money</h1>
+                <p class="text-gray-600 mt-2">Send money to anyone instantly</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white rounded-xl p-8 card-shadow">
+                    <form onsubmit="handleSendMoney(event)">
+                        <!-- Recipient -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Recipient</label>
+                            <div class="relative">
+                                <input type="text" id="recipient" placeholder="Enter email or phone number" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 pl-12">
+                                <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 text-lg">$</span>
+                                <input type="number" id="amount" placeholder="0.00" step="0.01" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 pl-10 text-lg">
+                            </div>
+                        </div>
+
+                        <!-- Note -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Note (Optional)</label>
+                            <textarea id="note" rows="3" placeholder="Add a note..." 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"></textarea>
+                        </div>
+
+                        <!-- Quick Amounts -->
+                        <div class="mb-6">
+                            <p class="text-sm font-medium text-gray-700 mb-2">Quick Amount</p>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" onclick="setAmount(25)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$25</button>
+                                <button type="button" onclick="setAmount(50)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$50</button>
+                                <button type="button" onclick="setAmount(100)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$100</button>
+                                <button type="button" onclick="setAmount(250)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$250</button>
+                            </div>
+                        </div>
+
+                        <!-- Balance Info -->
+                        <div class="bg-purple-50 rounded-lg p-4 mb-6">
+                            <p class="text-sm text-purple-800">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Available Balance: <span id="availableBalance" class="font-semibold">$12,450.00</span>
+                            </p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold">
+                            Send Money
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Recent Recipients -->
+                <div class="bg-white rounded-xl p-6 card-shadow mt-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Recipients</h3>
+                    <div id="recentRecipients" class="space-y-3">
+                        <!-- Recent recipients will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Request Money Section -->
+        <section id="request" class="section hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Request Money</h1>
+                <p class="text-gray-600 mt-2">Request payment from friends or clients</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white rounded-xl p-8 card-shadow">
+                    <form onsubmit="handleRequestMoney(event)">
+                        <!-- From -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Request From</label>
+                            <div class="relative">
+                                <input type="text" id="requestFrom" placeholder="Enter email or phone number" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 pl-12">
+                                <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 text-lg">$</span>
+                                <input type="number" id="requestAmount" placeholder="0.00" step="0.01" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 pl-10 text-lg">
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Purpose</label>
+                            <input type="text" id="purpose" placeholder="e.g., Dinner, Rent, Services" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                        </div>
+
+                        <!-- Due Date -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Due Date (Optional)</label>
+                            <input type="date" id="dueDate" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                        </div>
+
+                        <!-- Quick Amounts -->
+                        <div class="mb-6">
+                            <p class="text-sm font-medium text-gray-700 mb-2">Quick Amount</p>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" onclick="setRequestAmount(10)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$10</button>
+                                <button type="button" onclick="setRequestAmount(25)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$25</button>
+                                <button type="button" onclick="setRequestAmount(50)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$50</button>
+                                <button type="button" onclick="setRequestAmount(100)" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">$100</button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold">
+                            Send Request
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Active Requests -->
+                <div class="bg-white rounded-xl p-6 card-shadow mt-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Active Requests</h3>
+                    <div id="activeRequests" class="space-y-3">
+                        <!-- Active requests will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="section hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Profile</h1>
+                <p class="text-gray-600 mt-2">Manage your account information</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Profile Card -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <div class="text-center">
+                            <img id="profileImage" src="https://picsum.photos/seed/user1/120/120.jpg" alt="Profile" class="w-24 h-24 rounded-full mx-auto mb-4">
+                            <h3 id="profileName" class="text-xl font-semibold text-gray-900">John Doe</h3>
+                            <p id="profileEmail" class="text-gray-500">john.doe@example.com</p>
+                            <button class="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm">
+                                Change Photo
+                            </button>
+                        </div>
+                        <div class="mt-6 space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Member Since</span>
+                                <span id="memberSince" class="font-medium">Jan 2022</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Account Status</span>
+                                <span class="text-green-600 font-medium">Verified</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Account Type</span>
+                                <span class="font-medium">Personal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6">Personal Information</h3>
+                        <form onsubmit="handleProfileUpdate(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                                    <input type="text" id="firstName" value="John" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                                    <input type="text" id="lastName" value="Doe" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="email" value="john.doe@example.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                <input type="tel" id="phone" value="+1 (555) 123-4567" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                <textarea id="address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">123 Main Street, New York, NY 10001</textarea>
+                            </div>
+                            <button type="submit" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">
+                                Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Section -->
+        <section id="security" class="section hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Security</h1>
+                <p class="text-gray-600 mt-2">Manage your account security settings</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Password -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Password</h3>
+                            <p id="passwordLastChanged" class="text-sm text-gray-500">Last changed 3 months ago</p>
+                        </div>
+                        <i class="fas fa-lock text-purple-600 text-2xl"></i>
+                    </div>
+                    <button onclick="showChangePassword()" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                        Change Password
+                    </button>
+                </div>
+
+                <!-- Two-Factor Authentication -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Two-Factor Authentication</h3>
+                            <p class="text-sm text-gray-500">Add an extra layer of security</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="twoFactorToggle" class="sr-only peer" onchange="toggleTwoFactor()">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+                    <button class="w-full bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition">
+                        Manage 2FA
+                    </button>
+                </div>
+
+                <!-- Login History -->
+                <div class="bg-white rounded-xl p-6 card-shadow lg:col-span-2">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Login Activity</h3>
+                    <div id="loginHistory" class="space-y-3">
+                        <!-- Login history will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 slide-in">
+            <h3 class="text-xl font-semibold text-gray-900 mb-6">Change Password</h3>
+            <form onsubmit="handleChangePassword(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                    <input type="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                    <input type="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+                    <input type="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                        Update Password
+                    </button>
+                    <button type="button" onclick="hideChangePassword()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data from localStorage or set defaults
+        let appData = {
+            user: {
+                firstName: 'John',
+                lastName: 'Doe',
+                email: 'john.doe@example.com',
+                phone: '+1 (555) 123-4567',
+                address: '123 Main Street, New York, NY 10001',
+                memberSince: 'Jan 2022',
+                profileImage: 'https://najahcreates.netlify.app/assets/najah.jpg'
+            },
+            balances: {
+                total: 1000000.00,
+                income: 8250.00,
+                expenses: 3180.00
+            },
+            transactions: [
+                {
+                    id: 'TXN123456789',
+                    type: 'received',
+                    description: 'Payment from Sarah',
+                    amount: 250.00,
+                    date: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Sarah Wilson'
+                },
+                {
+                    id: 'TXN123456788',
+                    type: 'sent',
+                    description: 'Netflix Subscription',
+                    amount: 15.99,
+                    date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Netflix'
+                },
+                {
+                    id: 'TXN123456787',
+                    type: 'received',
+                    description: 'Salary Deposit',
+                    amount: 3500.00,
+                    date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Employer'
+                },
+                {
+                    id: 'TXN123456786',
+                    type: 'sent',
+                    description: 'Payment Received',
+                    amount: 1200.00,
+                    date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Mike Johnson'
+                },
+                {
+                    id: 'TXN123456785',
+                    type: 'sent',
+                    description: 'Online Purchase',
+                    amount: 89.99,
+                    date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Amazon'
+                },
+                {
+                    id: 'TXN123456784',
+                    type: 'sent',
+                    description: 'Money Transfer',
+                    amount: 500.00,
+                    date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'pending',
+                    counterparty: 'Emily Davis'
+                },
+                {
+                    id: 'TXN123456783',
+                    type: 'received',
+                    description: 'Refund',
+                    amount: 45.00,
+                    date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+                    status: 'completed',
+                    counterparty: 'Best Buy'
+                }
+            ],
+            requests: [
+                {
+                    id: 'REQ123456789',
+                    from: 'Alex Chen',
+                    amount: 25.00,
+                    purpose: 'Lunch',
+                    dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    status: 'pending',
+                    date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+                },
+                {
+                    id: 'REQ123456788',
+                    from: 'Lisa Park',
+                    amount: 35.00,
+                    purpose: 'Movie Tickets',
+                    dueDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    status: 'paid',
+                    date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+                }
+            ],
+            recentRecipients: [
+                {
+                    name: 'Sarah Wilson',
+                    email: 'sarah@example.com',
+                    image: 'https://picsum.photos/seed/sarah/40/40.jpg'
+                },
+                {
+                    name: 'Mike Johnson',
+                    email: 'mike@example.com',
+                    image: 'https://picsum.photos/seed/mike/40/40.jpg'
+                }
+            ],
+            security: {
+                twoFactorEnabled: true,
+                passwordLastChanged: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+                loginHistory: [
+                    {
+                        device: 'Chrome on Windows',
+                        location: 'New York, NY',
+                        date: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                        current: true
+                    },
+                    {
+                        device: 'Safari on iPhone',
+                        location: 'New York, NY',
+                        date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+                        current: false
+                    },
+                    {
+                        device: 'Firefox on macOS',
+                        location: 'Brooklyn, NY',
+                        date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                        current: false
+                    }
+                ]
+            }
+        };
+
+        // Load data from localStorage if available
+        function loadData() {
+            const savedData = localStorage.getItem('dhpayData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('dhpayData', JSON.stringify(appData));
+        }
+
+        // Initialize app
+        function initApp() {
+            loadData();
+            updateUI();
+        }
+
+        // Update UI with current data
+        function updateUI() {
+            // Update header profile
+            document.getElementById('headerProfileName').textContent = `${appData.user.firstName} ${appData.user.lastName}`;
+            document.getElementById('headerProfileImage').src = appData.user.profileImage;
+            
+            // Update dashboard
+            document.getElementById('dashboardUserName').textContent = appData.user.firstName;
+            document.getElementById('totalBalance').textContent = `$${appData.balances.total.toFixed(2)}`;
+            document.getElementById('incomeBalance').textContent = `$${appData.balances.income.toFixed(2)}`;
+            document.getElementById('expensesBalance').textContent = `$${appData.balances.expenses.toFixed(2)}`;
+            
+            // Update recent transactions
+            renderRecentTransactions();
+            
+            // Update transactions list
+            renderTransactions();
+            
+            // Update available balance
+            document.getElementById('availableBalance').textContent = `$${appData.balances.total.toFixed(2)}`;
+            
+            // Update recent recipients
+            renderRecentRecipients();
+            
+            // Update active requests
+            renderActiveRequests();
+            
+            // Update profile
+            document.getElementById('profileImage').src = appData.user.profileImage;
+            document.getElementById('profileName').textContent = `${appData.user.firstName} ${appData.user.lastName}`;
+            document.getElementById('profileEmail').textContent = appData.user.email;
+            document.getElementById('memberSince').textContent = appData.user.memberSince;
+            document.getElementById('firstName').value = appData.user.firstName;
+            document.getElementById('lastName').value = appData.user.lastName;
+            document.getElementById('email').value = appData.user.email;
+            document.getElementById('phone').value = appData.user.phone;
+            document.getElementById('address').value = appData.user.address;
+            
+            // Update security
+            document.getElementById('passwordLastChanged').textContent = `Last changed ${formatDate(appData.security.passwordLastChanged)}`;
+            document.getElementById('twoFactorToggle').checked = appData.security.twoFactorEnabled;
+            renderLoginHistory();
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('fade-in');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-purple-600');
+                link.classList.add('text-gray-700');
+            });
+            event.target.classList.remove('text-gray-700');
+            event.target.classList.add('text-purple-600');
+            
+            // Close profile menu
+            document.getElementById('profileMenu').classList.add('hidden');
+        }
+
+        // Profile Menu
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close profile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileMenu = document.getElementById('profileMenu');
+            const profileButton = event.target.closest('button');
+            
+            if (!profileButton || !profileButton.onclick || !profileButton.onclick.toString().includes('toggleProfileMenu')) {
+                profileMenu.classList.add('hidden');
+            }
+        });
+
+        // Render recent transactions
+        function renderRecentTransactions() {
+            const container = document.getElementById('recentTransactions');
+            container.innerHTML = '';
+            
+            // Get the 3 most recent transactions
+            const recentTransactions = [...appData.transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 3);
+            
+            recentTransactions.forEach(transaction => {
+                const isReceived = transaction.type === 'received';
+                const iconClass = isReceived ? 'fa-arrow-down text-green-600' : 'fa-arrow-up text-red-600';
+                const amountClass = isReceived ? 'text-green-600' : 'text-red-600';
+                const amountPrefix = isReceived ? '+' : '-';
+                
+                const transactionEl = document.createElement('div');
+                transactionEl.className = 'flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition';
+                transactionEl.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="${isReceived ? 'bg-green-100' : 'bg-red-100'} p-2 rounded-lg">
+                            <i class="fas ${iconClass}"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${transaction.description}</p>
+                            <p class="text-sm text-gray-500">${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <span class="font-semibold ${amountClass}">${amountPrefix}$${transaction.amount.toFixed(2)}</span>
+                `;
+                
+                container.appendChild(transactionEl);
+            });
+        }
+
+        // Render transactions list
+        function renderTransactions(filter = 'all') {
+            const container = document.getElementById('transactionsList');
+            container.innerHTML = '';
+            
+            let filteredTransactions = appData.transactions;
+            
+            if (filter !== 'all') {
+                filteredTransactions = appData.transactions.filter(t => 
+                    filter === 'sent' ? t.type === 'sent' : 
+                    filter === 'received' ? t.type === 'received' : 
+                    t.status === 'pending'
+                );
+            }
+            
+            // Sort by date (newest first)
+            filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filteredTransactions.forEach(transaction => {
+                const isReceived = transaction.type === 'received';
+                const iconClass = isReceived ? 'fa-arrow-down text-green-600' : 
+                                 transaction.status === 'pending' ? 'fa-clock text-yellow-600' : 'fa-arrow-up text-red-600';
+                const amountClass = isReceived ? 'text-green-600' : 'text-red-600';
+                const amountPrefix = isReceived ? '+' : '-';
+                
+                const statusClass = transaction.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                                   transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                   'bg-red-100 text-red-800';
+                
+                const transactionEl = document.createElement('div');
+                transactionEl.className = 'border-b pb-4';
+                transactionEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="${isReceived ? 'bg-green-100' : transaction.status === 'pending' ? 'bg-yellow-100' : 'bg-red-100'} p-3 rounded-lg">
+                                <i class="fas ${iconClass}"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-900">${transaction.description}</p>
+                                <p class="text-sm text-gray-500">From/To: ${transaction.counterparty} • ${formatDate(transaction.date)}</p>
+                                <p class="text-xs text-gray-400 mt-1">Transaction ID: ${transaction.id}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold ${amountClass}">${amountPrefix}$${transaction.amount.toFixed(2)}</p>
+                            <span class="text-xs ${statusClass} px-2 py-1 rounded-full capitalize">${transaction.status}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(transactionEl);
+            });
+        }
+
+        // Filter transactions
+        function filterTransactions(filter) {
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            
+            event.target.classList.remove('bg-gray-100', 'text-gray-700');
+            event.target.classList.add('bg-purple-600', 'text-white');
+            
+            renderTransactions(filter);
+        }
+
+        // Apply date filter
+        function applyDateFilter() {
+            const dateFilter = document.getElementById('transactionDateFilter').value;
+            if (!dateFilter) {
+                renderTransactions();
+                return;
+            }
+            
+            const filterDate = new Date(dateFilter).toDateString();
+            const filtered = appData.transactions.filter(t => 
+                new Date(t.date).toDateString() === filterDate
+            );
+            
+            const container = document.getElementById('transactionsList');
+            container.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-8">No transactions found for this date</p>';
+                return;
+            }
+            
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filtered.forEach(transaction => {
+                const isReceived = transaction.type === 'received';
+                const iconClass = isReceived ? 'fa-arrow-down text-green-600' : 
+                                 transaction.status === 'pending' ? 'fa-clock text-yellow-600' : 'fa-arrow-up text-red-600';
+                const amountClass = isReceived ? 'text-green-600' : 'text-red-600';
+                const amountPrefix = isReceived ? '+' : '-';
+                
+                const statusClass = transaction.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                                   transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                   'bg-red-100 text-red-800';
+                
+                const transactionEl = document.createElement('div');
+                transactionEl.className = 'border-b pb-4';
+                transactionEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="${isReceived ? 'bg-green-100' : transaction.status === 'pending' ? 'bg-yellow-100' : 'bg-red-100'} p-3 rounded-lg">
+                                <i class="fas ${iconClass}"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-900">${transaction.description}</p>
+                                <p class="text-sm text-gray-500">From/To: ${transaction.counterparty} • ${formatDate(transaction.date)}</p>
+                                <p class="text-xs text-gray-400 mt-1">Transaction ID: ${transaction.id}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold ${amountClass}">${amountPrefix}$${transaction.amount.toFixed(2)}</p>
+                            <span class="text-xs ${statusClass} px-2 py-1 rounded-full capitalize">${transaction.status}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(transactionEl);
+            });
+        }
+
+        // Render recent recipients
+        function renderRecentRecipients() {
+            const container = document.getElementById('recentRecipients');
+            container.innerHTML = '';
+            
+            appData.recentRecipients.forEach(recipient => {
+                const recipientEl = document.createElement('div');
+                recipientEl.className = 'flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg cursor-pointer';
+                recipientEl.onclick = () => selectRecipient(recipient.email);
+                recipientEl.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${recipient.image}" alt="${recipient.name}" class="w-10 h-10 rounded-full">
+                        <div>
+                            <p class="font-medium text-gray-900">${recipient.name}</p>
+                            <p class="text-sm text-gray-500">${recipient.email}</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                `;
+                
+                container.appendChild(recipientEl);
+            });
+        }
+
+        // Render active requests
+        function renderActiveRequests() {
+            const container = document.getElementById('activeRequests');
+            container.innerHTML = '';
+            
+            appData.requests.forEach(request => {
+                const statusClass = request.status === 'pending' ? 'bg-yellow-50' : 'bg-green-50';
+                const statusBadgeClass = request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800';
+                
+                const requestEl = document.createElement('div');
+                requestEl.className = `flex items-center justify-between p-3 ${statusClass} rounded-lg`;
+                requestEl.innerHTML = `
+                    <div>
+                        <p class="font-medium text-gray-900">From: ${request.from}</p>
+                        <p class="text-sm text-gray-500">${request.purpose} • Due: ${formatDate(request.dueDate)}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-gray-900">$${request.amount.toFixed(2)}</p>
+                        <span class="text-xs ${statusBadgeClass} px-2 py-1 rounded-full capitalize">${request.status}</span>
+                    </div>
+                `;
+                
+                container.appendChild(requestEl);
+            });
+        }
+
+        // Render login history
+        function renderLoginHistory() {
+            const container = document.getElementById('loginHistory');
+            container.innerHTML = '';
+            
+            appData.security.loginHistory.forEach(login => {
+                const loginEl = document.createElement('div');
+                loginEl.className = login.current ? 'flex items-center justify-between p-3 bg-green-50 rounded-lg' : 'flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg';
+                loginEl.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="fas ${login.current ? 'fa-check-circle text-green-600' : 'fa-mobile-alt text-gray-600'}"></i>
+                        <div>
+                            <p class="font-medium text-gray-900">${login.device}</p>
+                            <p class="text-sm text-gray-500">${login.location} • ${formatDate(login.date)}</p>
+                        </div>
+                    </div>
+                    ${login.current ? '<span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Current Session</span>' : ''}
+                `;
+                
+                container.appendChild(loginEl);
+            });
+        }
+
+        // Send Money Functions
+        function setAmount(amount) {
+            document.getElementById('amount').value = amount;
+        }
+
+        function selectRecipient(email) {
+            document.getElementById('recipient').value = email;
+        }
+
+        function handleSendMoney(event) {
+            event.preventDefault();
+            const recipient = document.getElementById('recipient').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const note = document.getElementById('note').value;
+            
+            if (!recipient || !amount) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            if (amount > appData.balances.total) {
+                showNotification('Insufficient balance', 'error');
+                return;
+            }
+            
+            // Create new transaction
+            const newTransaction = {
+                id: 'TXN' + Date.now(),
+                type: 'sent',
+                description: note || 'Money Transfer',
+                amount: amount,
+                date: new Date().toISOString(),
+                status: 'completed',
+                counterparty: recipient
+            };
+            
+            // Update data
+            appData.transactions.push(newTransaction);
+            appData.balances.total -= amount;
+            appData.balances.expenses += amount;
+            
+            // Add to recent recipients if not already there
+            const existingRecipient = appData.recentRecipients.find(r => r.email === recipient);
+            if (!existingRecipient) {
+                appData.recentRecipients.push({
+                    name: recipient.split('@')[0],
+                    email: recipient,
+                    image: `https://picsum.photos/seed/${recipient}/40/40.jpg`
+                });
+            }
+            
+            // Save data and update UI
+            saveData();
+            updateUI();
+            
+            // Show notification
+            showNotification(`Successfully sent $${amount.toFixed(2)} to ${recipient}`, 'success');
+            
+            // Reset form
+            event.target.reset();
+        }
+
+        // Request Money Functions
+        function setRequestAmount(amount) {
+            document.getElementById('requestAmount').value = amount;
+        }
+
+        function handleRequestMoney(event) {
+            event.preventDefault();
+            const from = document.getElementById('requestFrom').value;
+            const amount = parseFloat(document.getElementById('requestAmount').value);
+            const purpose = document.getElementById('purpose').value;
+            const dueDate = document.getElementById('dueDate').value;
+            
+            if (!from || !amount) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // Create new request
+            const newRequest = {
+                id: 'REQ' + Date.now(),
+                from: from,
+                amount: amount,
+                purpose: purpose || 'Payment Request',
+                dueDate: dueDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                status: 'pending',
+                date: new Date().toISOString()
+            };
+            
+            // Update data
+            appData.requests.push(newRequest);
+            
+            // Save data and update UI
+            saveData();
+            updateUI();
+            
+            // Show notification
+            showNotification(`Successfully sent request for $${amount.toFixed(2)} to ${from}`, 'success');
+            
+            // Reset form
+            event.target.reset();
+        }
+
+        // Profile Functions
+        function handleProfileUpdate(event) {
+            event.preventDefault();
+            
+            // Update user data
+            appData.user.firstName = document.getElementById('firstName').value;
+            appData.user.lastName = document.getElementById('lastName').value;
+            appData.user.email = document.getElementById('email').value;
+            appData.user.phone = document.getElementById('phone').value;
+            appData.user.address = document.getElementById('address').value;
+            
+            // Save data and update UI
+            saveData();
+            updateUI();
+            
+            // Show notification
+            showNotification('Profile updated successfully', 'success');
+        }
+
+        // Security Functions
+        function toggleTwoFactor() {
+            appData.security.twoFactorEnabled = document.getElementById('twoFactorToggle').checked;
+            saveData();
+            showNotification(`Two-factor authentication ${appData.security.twoFactorEnabled ? 'enabled' : 'disabled'}`, 'success');
+        }
+
+        function showChangePassword() {
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+        }
+
+        function hideChangePassword() {
+            document.getElementById('changePasswordModal').classList.add('hidden');
+        }
+
+        function handleChangePassword(event) {
+            event.preventDefault();
+            
+            // Update password last changed date
+            appData.security.passwordLastChanged = new Date().toISOString();
+            
+            // Add to login history
+            appData.security.loginHistory.unshift({
+                device: 'Chrome on Windows',
+                location: 'New York, NY',
+                date: new Date().toISOString(),
+                current: true
+            });
+            
+            // Update other sessions to not be current
+            appData.security.loginHistory.forEach((login, index) => {
+                if (index > 0) {
+                    login.current = false;
+                }
+            });
+            
+            // Save data and update UI
+            saveData();
+            updateUI();
+            
+            // Hide modal and show notification
+            hideChangePassword();
+            showNotification('Password changed successfully', 'success');
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            
+            notification.className = `notification ${bgColor} text-white px-6 py-4 rounded-lg shadow-lg mb-4 flex items-center space-x-3`;
+            notification.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-4">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minutes ago`;
+            if (diffHours < 24) return `${diffHours} hours ago`;
+            if (diffDays < 7) return `${diffDays} days ago`;
+            
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            showSection('dashboard');
+        });
+    </script>
+</body>
+</html>
